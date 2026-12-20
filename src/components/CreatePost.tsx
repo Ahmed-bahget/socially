@@ -28,7 +28,6 @@ function CreatePost() {
         toast.success("Post created successfully");
         
         // Log the result for debugging
-        console.log("Post created:", result.post);
         
         // Dispatch a custom event to notify PostFeed of the new post
         window.dispatchEvent(new CustomEvent('postCreated', { 
@@ -38,7 +37,7 @@ function CreatePost() {
         toast.error(result?.error || "Failed to create post");
       }
     } catch (error) {
-      console.log(error);
+      console.error("createPost failed", error);
       toast.error("Failed to create post");
     } finally{
       // Always reset the loading state

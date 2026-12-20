@@ -3,50 +3,10 @@ import prisma from "@/lib/prisma";
 import { getDbUserId } from "./user.actions";
 import { revalidatePath } from "next/cache";
 
-// Simple in-memory cache for development that respects Next.js revalidation
-const cache = new Map();
-const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
-
-// Track which cache keys should be invalidated
-const invalidationTracker = new Set<string>();
-
-function getCachedData(key: string) {
-  // If this key was marked for invalidation, don't use cached data
-  if (invalidationTracker.has(key)) {
-    return null;
-  }
-  
-  const cached = cache.get(key);
-  if (cached && Date.now() - cached.timestamp < CACHE_DURATION) {
-    return cached.data;
-  }
-  return null;
-}
-
-function setCachedData(key: string, data: any) {
-  // Only cache if this key wasn't marked for invalidation
-  if (!invalidationTracker.has(key)) {
-    cache.set(key, {
-      data,
-      timestamp: Date.now()
-    });
-  }
-}
-
-// Function to invalidate cache entries
-function invalidateCache(pattern: string) {
-  // Mark all keys matching the pattern for invalidation
-  for (const key of cache.keys()) {
-    if (key.startsWith(pattern)) {
-      invalidationTracker.add(key);
-    }
-  }
-  
-  // Clear the invalidation tracker periodically to prevent memory leaks
-  setTimeout(() => {
-    invalidationTracker.clear();
-  }, CACHE_DURATION);
-}
+// Posts are read through Prisma on every request. A module-level Map used to sit
+// here as a "cache": on Vercel each serverless instance keeps its own copy, it is
+// never shared or evicted, and it is why an edit or a new post could take minutes
+// to appear. Next's own revalidation (revalidatePath below) is the cache.
 
 export async function createPost(content: string, image: string) {
     try {
@@ -99,13 +59,11 @@ export async function createPost(content: string, image: string) {
             }
         })
 
-        // Invalidate post cache when creating new post
-        invalidateCache('posts-');
         revalidatePath("/");
 
         return { success: true, post }
     } catch (error) {
-        console.log(error);
+        console.error("createPost failed", error);
         return { success: false, error: "failed to create post" }
     }
 }
@@ -113,11 +71,6 @@ export async function createPost(content: string, image: string) {
 export async function getPosts(page: number = 1, limit: number = 10) {
     try {
         const skip = (page - 1) * limit;
-        
-        // Check cache first
-        const cacheKey = `posts-${page}-${limit}`;
-        const cached = getCachedData(cacheKey);
-        if (cached) return cached;
         
         const posts = await prisma.post.findMany({
             skip,
@@ -165,12 +118,10 @@ export async function getPosts(page: number = 1, limit: number = 10) {
             }
         })
 
-        // Cache the result
-        setCachedData(cacheKey, posts);
         return posts;
 
     } catch (error) {
-        console.log("err in getting posts", error)
+        console.error("getPosts failed", error)
         return []; // Return empty array instead of undefined
     }
 }
@@ -232,11 +183,10 @@ export async function toggleLike(postId: string) {
         }
 
         // Invalidate post cache when toggling like
-        invalidateCache('posts-');
         revalidatePath("/");
         return { success: true }
     } catch (error) {
-        console.log("err in like post", error)
+        console.error("toggleLike failed", error)
         return { success: false, error: "Failed to toggle like" };
     }
 }
@@ -281,12 +231,11 @@ export async function createComment(postId: string, content: string) {
         });
 
         // Invalidate post cache when creating comment
-        invalidateCache('posts-');
         revalidatePath(`/posts/${postId}`);
         return { success: true, comment };
 
     } catch (error) {
-        console.log("Failed to comment", error);
+        console.error("addComment failed", error);
         return { success: false, error: "Failed to comment" }
     }
 
@@ -309,8 +258,6 @@ export async function deletePost(postId: string) {
             where: { id: postId }
         });
 
-        // Invalidate post cache when deleting post
-        invalidateCache('posts-');
         revalidatePath("/");
         return {success: true}
 

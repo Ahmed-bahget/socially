@@ -75,7 +75,7 @@ export async function syncUser(){
         })  
         return dbUser;      
     } catch (error) {
-        console.log("error in syncUser" , error)
+        console.error("syncUser failed", error)
     }
 
 }
@@ -154,7 +154,7 @@ export async function getRandomUsers(){
         setCachedData(cacheKey, randomUsers);
         return randomUsers;
     } catch (error) {
-        console.log("error fetching random users",error);
+        console.error("getRandomUsers failed", error);
         return[];
     }
 }
@@ -206,7 +206,7 @@ export async function toggleFollow(targetUserId:string) {
             revalidatePath("/");
             return {success: true};
     } catch (error) {
-        console.log("err in toggleFollow", error);
+        console.error("toggleFollow failed", error);
         return {success: false, error:"err in toggleFollow"}
     }
 }

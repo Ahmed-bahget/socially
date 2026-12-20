@@ -78,7 +78,6 @@ export default function PostFeed({
 
   // Function to add a new post to the feed
   const addNewPost = useCallback((newPost: Post) => {
-    console.log("Adding new post to feed:", newPost);
     setPosts(prev => [newPost, ...prev]);
   }, []);
 
@@ -90,7 +89,6 @@ export default function PostFeed({
   // Handle post creation event
   useEffect(() => {
     const handlePostCreated = (event: CustomEvent) => {
-      console.log("Received postCreated event:", event.detail);
       const newPost = event.detail as Post;
       addNewPost(newPost);
     };

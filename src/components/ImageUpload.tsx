@@ -30,7 +30,7 @@ function ImageUpload({ onChange, value, endpoint }: ImageUploadProps) {
                 onClientUploadComplete={(res) => {
                     onChange(res?.[0].ufsUrl)
                 }}
-                onUploadError={(err: Error) => { console.log(err) }}
+                onUploadError={(err: Error) => { console.error("upload failed", err) }}
             />
         </div>
     )
