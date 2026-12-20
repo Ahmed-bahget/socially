@@ -5,39 +5,9 @@ import PostCard from "@/components/PostCard";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 
-type Post = {
-  id: string;
-  content: string | null;
-  image: string | null;
-  createdAt: Date;
-  authorId: string;
-  author: {
-    id: string;
-    name: string | null;
-    image: string | null;
-    username: string;
-  };
-  comments: {
-    id: string;
-    content: string;
-    createdAt: Date;
-    authorId: string;
-    postId: string;
-    author: {
-      id: string;
-      name: string | null;
-      username: string;
-      image: string | null;
-    };
-  }[];
-  likes: {
-    userId: string;
-  }[];
-  _count: {
-    likes: number;
-    comments: number;
-  };
-};
+// The same shape PostCard uses: derived from what getPosts actually returns,
+// so a change in the query cannot silently drift from this component.
+type Post = NonNullable<Awaited<ReturnType<typeof getPosts>>>[number];
 
 export default function PostFeed({ 
   initialPosts, 
