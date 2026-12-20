@@ -5,6 +5,37 @@
 
 A full-featured social media application built with modern web technologies. This project demonstrates advanced Next.js development skills with a focus on performance optimization, real-time interactions, and clean architecture.
 
+## What it is
+
+A small social app: posts with images, likes, comments, follows, notifications and profile editing. Live demo: https://socially-theta-beige.vercel.app/
+
+## Stack
+
+Next.js App Router with React Server Components and server actions, TypeScript, Prisma on PostgreSQL, Clerk for auth, UploadThing for media, Tailwind and shadcn/ui.
+
+## Run it locally
+
+```bash
+npm install
+cp .env.example .env      # DATABASE_URL, Clerk keys, UPLOADTHING_TOKEN
+npx prisma migrate dev
+npm run dev               # http://localhost:3000
+```
+
+## Architecture in five lines
+
+- `src/app` holds the routes; pages are server components that read through the actions, with small client islands for interaction.
+- `src/actions` is the only place that talks to the database: posts, users, profiles, notifications.
+- `prisma/schema.prisma` defines User, Post, Comment, Like, Follow and Notification, with cascade deletes where they belong.
+- Auth is Clerk; `getDbUserId()` maps the Clerk session to the local user row, and every mutating action checks it first.
+- Media goes to UploadThing; the app stores only the returned URL.
+
+## Demo data
+
+The live demo runs on a seeded set of demo accounts (Mariam Adel, Omar Tarek, Dina Samir) with sample posts, likes and comments so the feed is not empty. They are not real people.
+
+---
+
 ## 🚀 Key Features
 
 ### Core Functionality
